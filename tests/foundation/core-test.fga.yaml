@@ -1,0 +1,48 @@
+name: foundation core model tests
+
+model_file: ../../fga-model.mod
+
+tuples:
+  - user: role:global_support_user#assignee
+    relation: can_perform
+    object: action:home-read
+  - user: organization:org1#planning
+    relation: can_perform
+    object: action:planning-write
+
+  - user: role:global_support_user#assignee
+    relation: can_support
+    object: organization:org1
+  - user: role:global_support_user#assignee
+    relation: can_support
+    object: organization:org2
+
+  - user: user:jon
+    relation: assignee
+    object: role:global_support_user
+  - user: user:alice
+    relation: planning
+    object: organization:org1
+  - user: user:giuseppe
+    relation: read_only_agency
+    object: organization:org1
+
+tests:
+    - name: support users representing agency
+      tuples:
+        - user: user:jon
+          relation: base_agency
+          object: organization:org1
+      check:
+        - user: user:jon
+          object: organization:org1
+          assertions:
+            can_support: true
+        - user: user:jon
+          object: organization:org2
+          assertions:
+            can_support: false
+        - user: user:alice
+          object: organization:org1
+          assertions:
+            can_support: false

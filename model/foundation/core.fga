@@ -1,0 +1,74 @@
+module foundation
+
+type user
+
+type role
+  relations
+    # the `assignee` relation allows us to assign users to roles.
+    define assignee: [user]
+
+type organization
+  relations
+    # These relations define our roles that are scoped to an organization
+    # or roles that an agency user can have. They are also known as `user_assignable` roles.
+    define member: base_agency
+    define base_agency: [user] or ad_serving or adjustments or analytics_reporting or asset_management or billing or billing_erp_admin or client_approvals_and_vendor_ios or collaboration or crm_audiences or delivery_source_management or dsp_execution or dsp_executive_permission or organization_management or non_dsp_revisionless_editing or payment_terms or planning or search_execution or user_management or vendor_management or read_only
+    define ad_serving: [user]
+    define adjustments: [user]
+    define analytics_reporting: [user]
+    define asset_management: [user]
+    define billing: [user]
+    define billing_erp_admin: [user]
+    define client_approvals_and_vendor_ios: [user]
+    define collaboration: [user]
+    define crm_audiences: [user]
+    define delivery_source_management: [user]
+    define dsp_execution: [user]
+    define dsp_executive_permission: [user]
+    define organization_management: [user]
+    define non_dsp_revisionless_editing: [user]
+    define payment_terms: [user]
+    define planning: [user]
+    define search_execution: [user]
+    define user_management: [user]
+    define vendor_management: [user]
+    # The CMM role name is read_only_agency. Rather than
+    # trying to change the role name in the database, and
+    # either adjust the Auth Service to automatically translate
+    # the name, we can just do the below for simplicity.
+    define read_only_agency: [user]
+    define read_only: read_only_agency
+    # Contextual tuples are used to assign the support role to
+    # whatever organization it's currently supporting.
+    define can_support: [role#assignee] and member
+
+# the `action` type is used to define our endpoints that are only authorized via RBAC.
+# an action is composed of a controller name and an action.
+# i.e. activation_objects-import, campaign_analytics-read, etc.
+type action
+  relations
+    # the `can_perform` relation allows us to define which roles can perform which actions.
+    define can_perform: [
+      role#assignee,
+      organization#base_agency,
+      organization#ad_serving,
+      organization#adjustments,
+      organization#analytics_reporting,
+      organization#asset_management,
+      organization#billing,
+      organization#billing_erp_admin,
+      organization#client_approvals_and_vendor_ios,
+      organization#collaboration,
+      organization#crm_audiences,
+      organization#delivery_source_management,
+      organization#dsp_execution,
+      organization#dsp_executive_permission,
+      organization#organization_management,
+      organization#non_dsp_revisionless_editing,
+      organization#payment_terms,
+      organization#planning,
+      organization#search_execution,
+      organization#user_management,
+      organization#vendor_management,
+      organization#read_only_agency
+    ]
